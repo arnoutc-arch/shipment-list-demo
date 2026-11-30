@@ -238,4 +238,66 @@ resource "local_file" "properties_file" {
   filename = "../src/main/resources/buckets.properties"
 }
 
+# Event Driven Architecture
+
+# EventBridge Custom Event Bus
+resource "aws_cloudwatch_event_bus" "shipment_bus" {
+  name = "shipment-bus"
+}
+
+# SQS Queues
+resource "aws_sqs_queue" "shipment_export_queue" {
+  name = "shipment-export-queue"
+}
+
+resource "aws_sqs_queue" "shipment_audit_queue" {
+  name = "shipment-audit-queue"
+}
+
+resource "aws_sqs_queue" "shipment_download_queue" {
+  name = "shipment-download-queue"
+}
+
+# EventBridge Rule
+resource "aws_cloudwatch_event_rule" "shipment_created" {
+
+  name = "shipment-created"
+  event_bus_name = aws_cloudwatch_event_bus.shipment_bus.name
+
+  event_pattern = jsonencode({
+    source = ["shipment-demo"]
+
+    detail-type = [
+      "ShipmentCreated"
+    ]
+  })
+}
+
+# Targets
+
+# Export Queue
+resource "aws_cloudwatch_event_target" "export" {
+
+  rule            = aws_cloudwatch_event_rule.shipment_created.name
+  event_bus_name  = aws_cloudwatch_event_bus.shipment_bus.name
+
+  arn             = aws_sqs_queue.shipment_export_queue.arn
+}
+
+resource "aws_cloudwatch_event_target" "audit" {
+
+  rule            = aws_cloudwatch_event_rule.shipment_created.name
+  event_bus_name  = aws_cloudwatch_event_bus.shipment_bus.name
+
+  arn             = aws_sqs_queue.shipment_audit_queue.arn
+}
+
+resource "aws_cloudwatch_event_target" "download" {
+
+  rule            = aws_cloudwatch_event_rule.shipment_created.name
+  event_bus_name  = aws_cloudwatch_event_bus.shipment_bus.name
+
+  arn             = aws_sqs_queue.shipment_download_queue.arn
+}
+
 

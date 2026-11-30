@@ -39,5 +39,12 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "allowScripts": {
+    "bufferutil@4.0.7": true,
+    "core-js@3.27.2": true,
+    "core-js-pure@3.27.2": true,
+    "es5-ext@0.10.62": true,
+    "utf-8-validate@5.0.10": true
   }
 }

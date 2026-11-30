@@ -3,6 +3,7 @@ package dev.ancaghenade.shipmentlistdemo.service;
 import static java.lang.String.format;
 
 import dev.ancaghenade.shipmentlistdemo.entity.Shipment;
+import dev.ancaghenade.shipmentlistdemo.event.ShipmentEventPublisher;
 import dev.ancaghenade.shipmentlistdemo.repository.DynamoDBService;
 import dev.ancaghenade.shipmentlistdemo.repository.S3StorageService;
 import java.io.File;
@@ -21,12 +22,15 @@ public class ShipmentService {
 
   private final DynamoDBService dynamoDBService;
   private final S3StorageService s3StorageService;
-
+  private final ShipmentEventPublisher publisher;
 
   @Autowired
-  public ShipmentService(DynamoDBService dynamoDBService, S3StorageService s3StorageService) {
+  public ShipmentService(DynamoDBService dynamoDBService,
+                         S3StorageService s3StorageService,
+                         ShipmentEventPublisher publisher) {
     this.dynamoDBService = dynamoDBService;
     this.s3StorageService = s3StorageService;
+    this.publisher = publisher;
   }
 
   public List<Shipment> getAllShipments() {
@@ -39,7 +43,11 @@ public class ShipmentService {
   }
 
   public Shipment saveShipment(Shipment shipment) {
-    return dynamoDBService.upsert(shipment);
+    Shipment saved = dynamoDBService.upsert(shipment);
+
+    publisher.publishShipmentCreated(saved);
+
+    return saved;
   }
 
   public void removeImageLink(String shipmentId) {
