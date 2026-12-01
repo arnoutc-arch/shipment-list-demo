@@ -1,5 +1,5 @@
 HELP.md
-target/
+target/*
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
@@ -70,8 +70,8 @@ setup/terraform/terraform.tfstate.backup
 *.war
 *.zip
 
-.terraform/
+.terraform/*
 *.tfstate
 *.tfstate.*
 
-.localstack/
+.localstack/*
