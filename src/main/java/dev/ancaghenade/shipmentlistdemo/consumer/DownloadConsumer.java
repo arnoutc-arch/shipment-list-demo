@@ -1,16 +1,18 @@
 package dev.ancaghenade.shipmentlistdemo.consumer;
 
 import io.awspring.cloud.sqs.annotation.SqsListener;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
+@Component
+@Slf4j
 public class DownloadConsumer {
 
     @SqsListener("shipment-download-queue")
-    public void receive(String payload){
+    public void receive(String message){
 
-        System.out.println(
-                "Download Queue Received"
+        log.info(
+                "DOWNLOAD CONSUMER PROCESSING {}", message
         );
-
-        System.out.println(payload);
     }
 }

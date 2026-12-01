@@ -3,6 +3,8 @@ server:
 
 # limit size of received files
 spring:
+  profiles:
+    active: dev
   servlet:
     multipart:
       enabled: true
@@ -13,4 +15,6 @@ spring:
 logging:
   level:
     root=debug:
+
+
 

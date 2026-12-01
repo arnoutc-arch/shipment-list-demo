@@ -10,10 +10,6 @@ provider "aws" {
   region = "us-east-1"
 }
 
-provider "random" {
-  version = "3.1.0"
-}
-
 resource "random_pet" "random_name" {
   length    = 2
   separator = "-"
@@ -65,10 +61,13 @@ resource "aws_s3_bucket" "lambda_code_bucket" {
 }
 
 # Lambda source code
-resource "aws_s3_bucket_object" "lambda_code" {
-  source = "../shipment-picture-lambda-validator/target/shipment-picture-lambda-validator.jar"
+resource "aws_s3_object" "lambda_code" {
   bucket = aws_s3_bucket.lambda_code_bucket.id
   key    = "shipment-picture-lambda-validator.jar"
+  source = "../shipment-picture-lambda-validator/target/shipment-picture-lambda-validator.jar"
+  etag = filemd5(
+    "../shipment-picture-lambda-validator/target/shipment-picture-lambda-validator.jar"
+  )
 }
 
 # Lambda definition
@@ -78,7 +77,7 @@ resource "aws_lambda_function" "shipment_picture_lambda_validator" {
   runtime       = "java11"
   role          = aws_iam_role.lambda_exec.arn
   s3_bucket     = aws_s3_bucket.lambda_code_bucket.id
-  s3_key        = aws_s3_bucket_object.lambda_code.key
+  s3_key        = aws_s3_object.lambda_code.key
   memory_size   = 512
   timeout       = 60
   environment {
@@ -219,9 +218,9 @@ resource "aws_sns_topic_subscription" "my_topic_subscription" {
   endpoint  = aws_sqs_queue.update_shipment_picture_queue.arn
 
   # Additional subscription attributes
-#  raw_message_delivery = true
-  filter_policy        = ""
-  delivery_policy      = ""
+  #  raw_message_delivery = true
+  filter_policy   = ""
+  delivery_policy = ""
 
   # Ensure the subscription is confirmed automatically
   confirmation_timeout_in_minutes = 1
@@ -229,7 +228,7 @@ resource "aws_sns_topic_subscription" "my_topic_subscription" {
 
 # save generated bucket name to properties file
 resource "local_file" "properties_file" {
-  content = <<-EOT
+  content    = <<-EOT
     shipment-picture-bucket=${aws_s3_bucket.shipment_picture_bucket.bucket}
     shipment-picture-bucket-validator=${aws_s3_bucket.lambda_code_bucket.bucket}
   EOT
@@ -240,9 +239,13 @@ resource "local_file" "properties_file" {
 
 # Event Driven Architecture
 
-# EventBridge Custom Event Bus
-resource "aws_cloudwatch_event_bus" "shipment_bus" {
-  name = "shipment-bus"
+# EventBridge Custom Event Buses
+resource "aws_cloudwatch_event_bus" "shipment_raw_bus" {
+  name = "shipment-raw-bus"
+}
+
+resource "aws_cloudwatch_event_bus" "shipment_validated_bus" {
+  name = "shipment-validated-bus"
 }
 
 # SQS Queues
@@ -258,46 +261,201 @@ resource "aws_sqs_queue" "shipment_download_queue" {
   name = "shipment-download-queue"
 }
 
+resource "aws_sqs_queue" "shipment_validation_dlq" {
+  name = "shipment-validation-dlq"
+}
+
 # EventBridge Rule
 resource "aws_cloudwatch_event_rule" "shipment_created" {
 
-  name = "shipment-created"
-  event_bus_name = aws_cloudwatch_event_bus.shipment_bus.name
+  name           = "shipment-created"
+  event_bus_name = aws_cloudwatch_event_bus.shipment_validated_bus.name
 
   event_pattern = jsonencode({
     source = ["shipment-demo"]
 
-    detail-type = [
+    "detail-type" = [
       "ShipmentCreated"
     ]
   })
+}
+
+# Lambda Validator
+
+resource "aws_lambda_function" "shipment_event_validator" {
+  function_name    = "shipment-event-validator"
+  handler          = "dev.ancaghenade.shipmentlistdemo.event.validation.ValidationHandler::handleRequest"
+  runtime          = "java17"
+  role             = aws_iam_role.lambda_exec.arn
+  filename         = "../target/shipment-event-validator.jar"
+  source_code_hash = filebase64sha256("../target/shipment-event-validator.jar")
+  memory_size      = 512
+  timeout          = 60
+  # Environment variables
+  environment {
+    variables = {
+      VALIDATED_BUS_NAME = "shipment-validated-bus"
+      VALIDATION_DLQ_URL = aws_sqs_queue.shipment_validation_dlq.id
+    }
+  }
+}
+
+resource "aws_lambda_permission" "eventbridge_validate" {
+  statement_id  = "AllowExecutionFromEventBridge"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.shipment_event_validator.function_name
+  principal     = "events.amazonaws.com"
+  source_arn    = aws_cloudwatch_event_rule.validate_shipment.arn
+
+}
+
+resource "aws_sqs_queue_policy" "shipment_export_policy" {
+  queue_url = aws_sqs_queue.shipment_export_queue.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Service = "events.amazonaws.com"
+        }
+        Action = "sqs:SendMessage"
+        Resource = [
+          aws_sqs_queue.shipment_export_queue.arn
+        ]
+        Condition = {
+          ArnEquals = {
+            "aws:SourceArn" = aws_cloudwatch_event_rule.shipment_created.arn
+          }
+        }
+      }
+    ]
+  })
+}
+
+resource "aws_sqs_queue_policy" "shipment_audit_policy" {
+  queue_url = aws_sqs_queue.shipment_audit_queue.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Service = "events.amazonaws.com"
+        }
+        Action = "sqs:SendMessage"
+        Resource = [
+          aws_sqs_queue.shipment_audit_queue.arn
+        ]
+        Condition = {
+          ArnEquals = {
+            "aws:SourceArn" = aws_cloudwatch_event_rule.shipment_created.arn
+          }
+        }
+      }
+    ]
+  })
+}
+
+resource "aws_sqs_queue_policy" "shipment_download_policy" {
+  queue_url = aws_sqs_queue.shipment_download_queue.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Service = "events.amazonaws.com"
+        }
+        Action = "sqs:SendMessage"
+        Resource = [
+          aws_sqs_queue.shipment_download_queue.arn
+        ]
+        Condition = {
+          ArnEquals = {
+            "aws:SourceArn" = aws_cloudwatch_event_rule.shipment_created.arn
+          }
+        }
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy" "validator_dlq_access" {
+  name = "validator-dlq-access"
+  role = aws_iam_role.lambda_exec.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "sqs:SendMessage"
+        ]
+        Resource = [
+          aws_sqs_queue.shipment_validation_dlq.arn
+        ]
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy" "validator_bus_access" {
+  name = "validator-bus-access"
+  role = aws_iam_role.lambda_exec.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "events:PutEvents"
+        ]
+        Resource = [
+          aws_cloudwatch_event_bus.shipment_validated_bus.arn
+        ]
+      }
+    ]
+  })
+}
+
+resource "aws_cloudwatch_event_rule" "validate_shipment" {
+  name           = "validate_shipment"
+  event_bus_name = aws_cloudwatch_event_bus.shipment_raw_bus.name
+  event_pattern = jsonencode({
+    source = ["shipment-demo"]
+
+    "detail-type" = [
+      "ShipmentCreated"
+    ]
+  })
+}
+
+resource "aws_cloudwatch_event_target" "validate_shipment_lambda" {
+  rule           = aws_cloudwatch_event_rule.validate_shipment.name
+  event_bus_name = aws_cloudwatch_event_bus.shipment_raw_bus.name
+  arn            = aws_lambda_function.shipment_event_validator.arn
 }
 
 # Targets
 
 # Export Queue
 resource "aws_cloudwatch_event_target" "export" {
-
-  rule            = aws_cloudwatch_event_rule.shipment_created.name
-  event_bus_name  = aws_cloudwatch_event_bus.shipment_bus.name
-
-  arn             = aws_sqs_queue.shipment_export_queue.arn
+  rule           = aws_cloudwatch_event_rule.shipment_created.name
+  event_bus_name = aws_cloudwatch_event_bus.shipment_validated_bus.name
+  arn            = aws_sqs_queue.shipment_export_queue.arn
 }
 
 resource "aws_cloudwatch_event_target" "audit" {
-
-  rule            = aws_cloudwatch_event_rule.shipment_created.name
-  event_bus_name  = aws_cloudwatch_event_bus.shipment_bus.name
-
-  arn             = aws_sqs_queue.shipment_audit_queue.arn
+  rule           = aws_cloudwatch_event_rule.shipment_created.name
+  event_bus_name = aws_cloudwatch_event_bus.shipment_validated_bus.name
+  arn            = aws_sqs_queue.shipment_audit_queue.arn
 }
 
 resource "aws_cloudwatch_event_target" "download" {
-
-  rule            = aws_cloudwatch_event_rule.shipment_created.name
-  event_bus_name  = aws_cloudwatch_event_bus.shipment_bus.name
-
-  arn             = aws_sqs_queue.shipment_download_queue.arn
+  rule           = aws_cloudwatch_event_rule.shipment_created.name
+  event_bus_name = aws_cloudwatch_event_bus.shipment_validated_bus.name
+  arn            = aws_sqs_queue.shipment_download_queue.arn
 }
 
 

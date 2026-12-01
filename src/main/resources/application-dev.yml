@@ -10,7 +10,6 @@ spring:
         secret-key: test
 
 aws:
-
   region: us-east-1
 
   credentials:
@@ -27,5 +26,11 @@ aws:
     endpoint: http://localhost:4566/000000000000
 
   eventbridge:
-    bus-name: shipment-bus
+    bus-name: shipment-raw-bus
+    validated-bus-name: shipment-validated-bus
     endpoint: http://localhost:4566
+
+  validation:
+    dlq-url: http://localhost:4566/000000000000/shipment-validation-dlq
+
+

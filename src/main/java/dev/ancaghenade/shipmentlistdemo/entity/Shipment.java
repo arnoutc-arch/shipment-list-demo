@@ -10,6 +10,8 @@ import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbAttri
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
 
+import java.time.Instant;
+
 @Data
 @Builder
 @EqualsAndHashCode
@@ -22,15 +24,12 @@ public class Shipment {
   private Participant sender;
   private Double weight;
   private String imageLink;
-
+  private String status;
+  private Instant createdAt;
 
   @DynamoDbPartitionKey
   public String getShipmentId() {
     return shipmentId;
-  }
-
-  public void setShipmentId(String shipmentId) {
-    this.shipmentId = shipmentId;
   }
 
   @NonNull
@@ -58,17 +57,9 @@ public class Shipment {
     return weight;
   }
 
-  public void setWeight(Double weight) {
-    this.weight = weight;
-  }
-
   @DynamoDbAttribute("imageLink")
-
   public String getImageLink() {
     return imageLink;
   }
 
-  public void setImageLink(String imageLink) {
-    this.imageLink = imageLink;
-  }
 }

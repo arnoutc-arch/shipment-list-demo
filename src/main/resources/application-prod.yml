@@ -27,6 +27,7 @@ aws:
     endpoint: https://sqs.us-east-1.amazonaws.com
 
   eventbridge:
+    bus-name: shipment-raw-bus
     endpoint: https://events.us-east-1.amazonaws.com
 
 
