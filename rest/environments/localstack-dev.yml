@@ -1,0 +1,9 @@
+name: localstack-dev
+variables:
+  - name: baseUrl
+    value: http://localhost:8081
+    description: base URL
+  - name: shipmentId
+    value: SHIP-1001
+  - name: image
+    value: C:\Users\arnou\OneDrive\Development\localstack\shipment-list-demo\sample-pictures\my-shipment-000001.jpg

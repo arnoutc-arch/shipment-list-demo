@@ -1,0 +1,47 @@
+info:
+  name: Post a new shipment
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/shipment"
+  body:
+    type: json
+    data: |-
+      {
+        "shipmentId": "26c09286-a00c-11ed-a8fc-0242ac128557",
+        "recipient": {
+          "name": "Patricia Fatima Torres Aldunate",
+          "address": {
+            "postalCode": "SE171EQ",
+            "street": "Mawes House",
+            "number": "1207",
+            "city": "London",
+            "additionalInfo": ""
+          }
+        },
+        "sender": {
+          "name": "Warehouse Elephant & Castle London",
+          "address": {
+            "postalCode": "SE17 15SE",
+            "street": "Southwark",
+            "number": "15",
+            "city": "London",
+            "additionalInfo": "new shipment with light yellow barbauls"
+          }
+        },
+        "weight": 12.5,
+        "imageLink": null,
+        "status": "CREATED",
+        "createdAt":"2026-12-01T17:48:14Z" 
+        
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
