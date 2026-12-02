@@ -70,6 +70,7 @@ setup/terraform/terraform.tfstate.backup
 *.war
 *.zip
 
+terraform/.terraform
 .terraform
 *.tfstate
 *.tfstate.*
