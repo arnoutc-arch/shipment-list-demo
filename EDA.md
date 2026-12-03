@@ -11,7 +11,7 @@ This project demonstrates a modern event-driven architecture implemented using:
 - JSON Schema Validation
 - Dead Letter Queues (DLQ)
 - Terraform
-- LocalStack
+- Floci
 
 The solution validates shipment events before allowing them to be consumed by downstream systems.
 
@@ -275,7 +275,7 @@ Required software:
 - Java 17
 - Maven
 - Docker Desktop
-- LocalStack
+- Floci
 - Terraform
 - Bruno (optional)
 
@@ -292,16 +292,16 @@ docker version
 
 # Running the Solution
 
-## 1. Start LocalStack
+## 1. Start Floci
 
 ```bash
-lstk start
+floci start
 ```
 
 or
 
 ```bash
-lstk start -d
+floci start -d
 ```
 
 ---
@@ -311,9 +311,9 @@ lstk start -d
 ```bash
 cd terraform
 
-lstk terraform init
+tflocal init
 
-lstk terraform apply --auto-approve
+ftlocal apply --auto-approve
 ```
 
 Expected resources:
@@ -336,7 +336,7 @@ shipment-validation-dlq
 
 ---
 
-## 3. Start Spring Boot Application in LocalStack
+## 3. Start Spring Boot Application in Floci
 
 ```bash
 mvn spring-boot:run -Dspring-boot.run.profiles=dev
@@ -438,7 +438,7 @@ Check queue contents:
 ```bash
 lstk aws sqs receive-message \
   --queue-url \
-  https://localhost.localstack.cloud:4566/000000000000/shipment-audit-queue
+  https://localhost:4566/000000000000/shipment-audit-queue
 ```
 
 Repeat for:
@@ -536,7 +536,7 @@ required property 'recipient' not found
 ```bash
 lstk aws sqs receive-message \
   --queue-url \
-  https://localhost.localstack.cloud:4566/000000000000/shipment-validation-dlq
+  https://localhost:4566/000000000000/shipment-validation-dlq
 ```
 
 Example:
@@ -675,7 +675,7 @@ DLQ content can be repaired and replayed.
 
 The entire solution runs locally using:
 
-- LocalStack
+- Floci
 - Terraform
 - Spring Boot
 - Maven
@@ -702,6 +702,6 @@ This demo successfully demonstrates:
 
 ✅ Independent consumers
 
-✅ Fully local AWS development using LocalStack
+✅ Fully local AWS development using Floci
 
 ✅ Production-ready event-driven architecture patterns

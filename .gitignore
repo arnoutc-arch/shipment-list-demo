@@ -74,9 +74,6 @@ terraform/.terraform
 .terraform
 *.tfstate
 *.tfstate.*
-
-.localstack/*
-
 terraform.tfvars
 terraform.tfvars.json
 crash.log

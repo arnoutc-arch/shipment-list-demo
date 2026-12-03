@@ -1,14 +1,14 @@
 
-# Shipment List Demo Application - AWS in PROD and LocalStack on DEV environment
+# Shipment List Demo Application - AWS in PROD and floci on DEV environment
 
 
-| Environment      | <img src="https://img.shields.io/badge/LocalStack-deploys-4D29B4.svg?logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAKgAAACoABZrFArwAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAALbSURBVHic7ZpNaxNRFIafczNTGIq0G2M7pXWRlRv3Lusf8AMFEQT3guDWhX9BcC/uFAr1B4igLgSF4EYDtsuQ3M5GYrTaj3Tmui2SpMnM3PlK3m1uzjnPw8xw50MoaNrttl+r1e4CNRv1jTG/+v3+c8dG8TSilHoAPLZVX0RYWlraUbYaJI2IuLZ7KKUWCisgq8wF5D1A3rF+EQyCYPHo6Ghh3BrP8wb1en3f9izDYlVAp9O5EkXRB8dxxl7QBoNBpLW+7fv+a5vzDIvVU0BELhpjJrmaK2NMw+YsIxunUaTZbLrdbveZ1vpmGvWyTOJToNlsuqurq1vAdWPMeSDzwzhJEh0Bp+FTmifzxBZQBXiIKaAq8BBDQJXgYUoBVYOHKQRUER4mFFBVeJhAQJXh4QwBVYeHMQJmAR5GCJgVeBgiYJbg4T8BswYPp+4GW63WwvLy8hZwLcd5TudvBj3+OFBIeA4PD596nvc1iiIrD21qtdr+ysrKR8cY42itCwUP0Gg0+sC27T5qb2/vMunB/0ipTmZxfN//orW+BCwmrGV6vd63BP9P2j9WxGbxbrd7B3g14fLfwFsROUlzBmNM33XdR6Meuxfp5eg54IYxJvXCx8fHL4F3w36blTdDI4/0WREwMnMBeQ+Qd+YC8h4g78wF5D1A3rEqwBiT6q4ubpRSI+ewuhP0PO/NwcHBExHJZZ8PICI/e73ep7z6zzNPwWP1djhuOp3OfRG5kLROFEXv19fXP49bU6TbYQDa7XZDRF6kUUtEtoFb49YUbh/gOM7YbwqnyG4URQ/PWlQ4ASllNwzDzY2NDX3WwioKmBgeqidgKnioloCp4aE6AmLBQzUExIaH8gtIBA/lFrCTFB7KK2AnDMOrSeGhnAJSg4fyCUgVHsolIHV4KI8AK/BQDgHW4KH4AqzCQwEfiIRheKKUAvjuuu7m2tpakPdMmcYYI1rre0EQ1LPo9w82qyNziMdZ3AAAAABJRU5ErkJggg=="> <img src="https://img.shields.io/badge/AWS-deploys-F29100.svg?logo=amazon"> |
+| Environment      ||
 |------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | __Services__     | Amazon S3, Lambda, DynamoDB, SNS, SQS                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | __Integrations__ | AWS SDK, Terraform, AWS CLI                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | __Categories__   | Spring Boot, S3 Trigger                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | __Level__        | Intermediate                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| __Works on__     | LocalStack v2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| __Works on__     | Floci                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 
 ### UPDATE
@@ -22,7 +22,7 @@ so there's no need to worry about managing it.
 ## Introduction
 
 This application was created for demonstration purposes to highlight the ease of switching from
-using actual AWS dependencies to having them emulated on LocalStack for your *developer environment* .
+using actual AWS dependencies to having them emulated on floci for your *developer environment* .
 Of course this comes with other advantages, but the first focus point is making the transition.
 
 ## Architecture Overview
@@ -33,9 +33,9 @@ Of course this comes with other advantages, but the first focus point is making 
 
 - [Maven 3.8.5](https://maven.apache.org/install.html) & [Java 17](https://www.java.com/en/download/help/download_options.html)
 - [AWS free tier account](https://aws.amazon.com/free/)
-- [LocalStack](https://localstack.cloud/)
-- [Docker](https://docs.docker.com/get-docker/) - for running LocalStack
-- [Terraform](https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli) (+ Python pip for [tflocal](https://pypi.org/project/terraform-local/)) for creating AWS & LocalStack resources
+- [floci](https://floci.io)
+- [Docker](https://docs.docker.com/get-docker/) - for running floci
+- [Terraform](https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli) (+ Python pip for [tflocal](https://pypi.org/project/terraform-local/)) for creating AWS & floci resources
 - [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) - for running the frontend app
 
 #### What it does
@@ -47,17 +47,17 @@ The demo consists of a backend and a frontend implementation, using React to dis
 information.
 The AWS services involved are:
 
-- [S3](https://docs.localstack.cloud/user-guide/aws/s3/) for storing pictures
-- [DynamoDB](https://docs.localstack.cloud/user-guide/aws/dynamodb/) for the entities
-- [Lambda](https://docs.localstack.cloud/user-guide/aws/lambda/) function that will validate the pictures, apply a watermark and replace non-compliant files.
-- [SNS](https://docs.localstack.cloud/user-guide/aws/sns/) that receives update notifications
-- [SQS](https://docs.localstack.cloud/user-guide/aws/sqs/) that subscribes to a topic and delivers the messages to the Spring Boot app
+- [S3](https://floci.io/) for storing pictures
+- [DynamoDB](https://floci.io) for the entities
+- [Lambda](https://floci.io) function that will validate the pictures, apply a watermark and replace non-compliant files.
+- [SNS](https://floci.io) that receives update notifications
+- [SQS](https://floci.io) that subscribes to a topic and delivers the messages to the Spring Boot app
 
 
 #### How to use it
 
 We’ll be walking through a few scenarios using the application, and we expect it to maintain the
-behavior in both production (AWS) and development (LocalStack) environments.
+behavior in both production (AWS) and development (floci) environments.
 
 We’ll take advantage of one of the core features of the Spring framework that allows us to bind our
 beans to different profiles, such as dev, test, and prod. Of course, these beans need to know how to
@@ -76,13 +76,13 @@ the SQS and SNS which will bring back the notification when the processing is fi
 ### Only run once
 
 The following instructions only need to run once, weather you choose to run both cases, on AWS and
-LocalStack, or just jump straight to LocalStack.
+floci, or just jump straight to floci.
 
 ### Building the validator module
 
 Step into the `shipment-picture-lambda-validator` module and run `mvn clean package shade:shade`.
 This will create an uber-jar by packaging all its dependencies. We'll need this one in the next
-steps. We can keep the same jar for both running on AWS and LocalStack.
+steps. We can keep the same jar for both running on AWS and floci.
 
 
 ### Running the GUI
@@ -184,20 +184,20 @@ Before moving on, make sure you clean up your AWS resources by running (also in 
 $ terraform destroy
 ```
 
-## Running on LocalStack
+## Running on floci
 
 
-To switch to using LocalStack instead of AWS services just run `docker compose up` in the root
-folder to spin up a Localstack container.
+To switch to using floci instead of AWS services just run `docker compose up` in the root
+folder to spin up a floci container.
 
-### Creating resources on LocalStack
+### Creating resources on floci
 
-To generate the exact same resources on LocalStack, we need `tflocal`, a thin wrapper script around
+To generate the exact same resources on floci, we need `tflocal`, a thin wrapper script around
 the terraform command line client. `tflocal` takes care of automatically configuring the local
 service
-endpoints, which allows you to easily deploy your unmodified Terraform scripts against LocalStack.
+endpoints, which allows you to easily deploy your unmodified Terraform scripts against floci.
 
-You can [install](https://docs.localstack.cloud/user-guide/integrations/terraform/) the `tflocal`
+You can [install](https://docs.floci.cloud/user-guide/integrations/terraform/) the `tflocal`
 command via pip (requires a local Python installation):
 
 ```
@@ -239,6 +239,6 @@ $ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 Go back to `localhost:3000` and a new list will be available; notice that the functionalities of
 the application have not changed.
 
-There you have it, smooth transition from AWS to Localstack, with no code change. 👍🏻
+There you have it, smooth transition from AWS to floci, with no code change. 👍🏻
 
 
